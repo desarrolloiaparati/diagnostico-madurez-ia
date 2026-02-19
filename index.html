@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Madurez IA — DesarrolloIA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f2ec;
+    --ink: #0f1923;
+    --accent: #F15A24;
+    --accent2: #1a1a1a;
+    --gris: #3a4a58;
+    --linea: #e8e4dc;
+    --success: #22c55e;
+    --bg: #0f1923;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* Fondo con patrón sutil */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(241,90,36,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(241,90,36,0.05) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+  }
+
+  /* Tarjeta principal */
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+  }
+
+  /* Header de la tarjeta */
+  .card-header {
+    background: var(--ink);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .badge-ia {
+    background: rgba(241,90,36,0.15);
+    border: 1px solid rgba(241,90,36,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Barra de progreso */
+  .progress-wrap {
+    background: #eee;
+    height: 4px;
+    position: relative;
+    display: none;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #ff8c5a);
+    transition: width 0.5s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Cuerpo de la tarjeta */
+  .card-body {
+    padding: 48px 52px;
+  }
+
+  @media (max-width: 600px) {
+    .card-body { padding: 32px 24px; }
+    .card-header { padding: 20px 24px; }
+  }
+
+  /* Pantallas */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Pantalla 1 — Bienvenida */
+  .welcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(241,90,36,0.08);
+    border: 1px solid rgba(241,90,36,0.2);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .welcome-tag::before {
+    content: '●';
+    font-size: 8px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.8px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: var(--gris);
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+
+  .benefits {
+    list-style: none;
+    margin-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .benefits li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .benefit-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .benefit-icon svg {
+    width: 14px;
+    height: 14px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .meta-info {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--gris);
+  }
+
+  .meta-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Botones */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 16px 32px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    letter-spacing: -0.2px;
+  }
+
+  .btn-primary:hover {
+    background: #d94e1f;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(241,90,36,0.3);
+  }
+
+  .btn-primary svg {
+    width: 18px;
+    height: 18px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s;
+  }
+
+  .btn-primary:hover svg { transform: translateX(3px); }
+
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* Pantalla 2 — Registro */
+  .screen-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .screen-sub {
+    font-size: 15px;
+    color: var(--gris);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gris);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"],
+  input[type="email"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--linea);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(241,90,36,0.1);
+    background: #fff;
+  }
+
+  input.error { border-color: #ef4444; }
+
+  .error-msg {
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+  }
+
+  .error-msg.visible { display: block; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* Pantallas de preguntas */
+  .dim-header {
+    margin-bottom: 32px;
+  }
+
+  .dim-progress-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .dim-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+  }
+
+  .dim-desc {
+    font-size: 14px;
+    color: var(--gris);
+  }
+
+  .question-block {
+    margin-bottom: 28px;
+    padding: 24px;
+    background: var(--paper);
+    border-radius: 14px;
+    border: 1.5px solid var(--linea);
+  }
+
+  .question-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--linea);
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    color: var(--gris);
+    line-height: 1.4;
+  }
+
+  .option-label:hover {
+    border-color: var(--accent);
+    background: rgba(241,90,36,0.04);
+    color: var(--ink);
+  }
+
+  .option-label input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+  }
+
+  .option-label.selected {
+    border-color: var(--accent);
+    background: rgba(241,90,36,0.06);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .btn-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    align-items: center;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1.5px solid var(--linea);
+    color: var(--gris);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 14px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { border-color: var(--gris); color: var(--ink); }
+
+  /* Widget flotante */
+  .score-widget {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 100;
+    min-width: 90px;
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .score-widget.visible { display: flex; }
+
+  .widget-score {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .widget-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  .widget-max {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .score-widget {
+      top: auto;
+      bottom: 24px;
+      right: 16px;
+      padding: 10px 14px;
+    }
+    .widget-score { font-size: 22px; }
+  }
+
+  /* Pantalla de resultados */
+  .result-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #ff8c5a);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    box-shadow: 0 12px 40px rgba(241,90,36,0.3);
+  }
+
+  .score-number {
+    font-size: 48px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .score-total {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .nivel-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .nivel-1 { background: rgba(239,68,68,0.1); color: #ef4444; }
+  .nivel-2 { background: rgba(245,158,11,0.1); color: #f59e0b; }
+  .nivel-3 { background: rgba(59,130,246,0.1); color: #3b82f6; }
+  .nivel-4 { background: rgba(34,197,94,0.1); color: #22c55e; }
+
+  .result-message {
+    font-size: 16px;
+    color: var(--gris);
+    line-height: 1.6;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .dims-breakdown {
+    margin-bottom: 36px;
+  }
+
+  .dims-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 13px;
+  }
+
+  .dim-bar-item {
+    margin-bottom: 14px;
+  }
+
+  .dim-bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .dim-bar-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .dim-bar-score {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .dim-bar-track {
+    height: 8px;
+    background: var(--linea);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .dim-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), #ff8c5a);
+    transition: width 1s ease;
+  }
+
+  .cta-box {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .cta-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+
+  .cta-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+
+  .cta-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .btn-send {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 15px 32px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .btn-send:hover {
+    background: #d94e1f;
+    transform: translateY(-1px);
+  }
+
+  .btn-send:disabled {
+    background: #888;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .send-success {
+    display: none;
+    text-align: center;
+    padding: 24px;
+    background: rgba(34,197,94,0.08);
+    border: 1.5px solid rgba(34,197,94,0.2);
+    border-radius: 14px;
+  }
+
+  .send-success.visible { display: block; }
+
+  .send-success-icon { font-size: 40px; margin-bottom: 12px; }
+
+  .send-success h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .send-success p { font-size: 14px; color: var(--gris); line-height: 1.5; }
+
+  /* Divisor */
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--linea);
+    margin: 32px 0;
+  }
+
+  /* Footer */
+  .card-footer {
+    padding: 16px 40px;
+    border-top: 1.5px solid var(--linea);
+    text-align: center;
+    font-size: 12px;
+    color: #bbb;
+    background: var(--paper);
+  }
+
+  .card-footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- Widget flotante de puntuación -->
+<div class="score-widget" id="scoreWidget">
+  <div class="widget-score" id="widgetScore">0</div>
+  <div class="widget-label">Puntos</div>
+  <div class="widget-max" id="widgetMax">de 0</div>
+</div>
+
+<div class="container">
+  <div class="card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="logo-text">Desarrollo<span>IA</span></div>
+      <div class="badge-ia">Diagnóstico Gratuito</div>
+    </div>
+
+    <!-- Barra de progreso -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+
+    <!-- Cuerpo -->
+    <div class="card-body">
+
+      <!-- ══════════════════════════════ PANTALLA 1 — BIENVENIDA ══════════════════════════════ -->
+      <div class="screen active" id="screen-0">
+        <div class="welcome-tag">Test Gratuito · 6 minutos</div>
+        <h1>¿Cuánto dinero está <em>perdiendo</em> tu empresa sin saberlo?</h1>
+        <p class="subtitle">Responde 18 preguntas y descubre tu Índice de Madurez IA. Recibirás un informe personalizado con las brechas que más impacto tienen en tu productividad y rentabilidad.</p>
+
+        <ul class="benefits">
+          <li>
+            <div class="benefit-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            Identifica cuántas horas semanales pierde tu equipo en tareas automatizables
+          </li>
+          <li>
+            <div class="benefit-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            Descubre si tus herramientas digitales están conectadas o trabajando en silos
+          </li>
+          <li>
+            <div class="benefit-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            Recibe recomendaciones concretas y priorizadas para recuperar el ROI en semanas
+          </li>
+        </ul>
+
+        <div class="meta-info">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ~6 minutos
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            18 preguntas
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            100% confidencial
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="goTo(1)">
+          Comenzar el diagnóstico
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <!-- ══════════════════════════════ PANTALLA 2 — REGISTRO ══════════════════════════════ -->
+      <div class="screen" id="screen-1">
+        <p class="screen-title">Antes de empezar, ¿quién eres?</p>
+        <p class="screen-sub">Tu informe personalizado se enviará a tu email corporativo en menos de 7 días.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre completo *</label>
+            <input type="text" id="nombre" placeholder="Ana García">
+            <div class="error-msg" id="err-nombre">Por favor, introduce tu nombre</div>
+          </div>
+          <div class="form-group">
+            <label>Empresa *</label>
+            <input type="text" id="institucion" placeholder="Acme S.L.">
+            <div class="error-msg" id="err-institucion">Por favor, introduce tu empresa</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cargo *</label>
+            <input type="text" id="cargo" placeholder="Director de Operaciones">
+            <div class="error-msg" id="err-cargo">Por favor, introduce tu cargo</div>
+          </div>
+          <div class="form-group">
+            <label>Email corporativo *</label>
+            <input type="email" id="email" placeholder="ana@tuempresa.com">
+            <div class="error-msg" id="err-email">Introduce un email corporativo válido (no Gmail, Hotmail, etc.)</div>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(0)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="validateAndNext()">
+            Ver mi diagnóstico
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════ PANTALLAS DE PREGUNTAS (3–8) ══════════════════════════════ -->
+
+      <!-- DIM 1: Uso actual de la IA -->
+      <div class="screen" id="screen-2">
+        <div class="dim-header">
+          <div class="dim-progress-label">Dimensión 1 de 6</div>
+          <div class="dim-title">Uso actual de la IA</div>
+          <div class="dim-desc">Cómo y con qué profundidad se usa la IA en tu organización hoy</div>
+        </div>
+
+        <div class="question-block" data-dim="0" data-q="0">
+          <div class="question-text">1. ¿Cómo usa tu empresa la inteligencia artificial actualmente?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q0" value="0"> No usamos ninguna herramienta de IA</label>
+            <label class="option-label"><input type="radio" name="q0" value="2"> Algún empleado usa ChatGPT u otras IA de forma personal, sin política definida</label>
+            <label class="option-label"><input type="radio" name="q0" value="4"> Usamos herramientas de IA en algunos departamentos de forma regular</label>
+            <label class="option-label"><input type="radio" name="q0" value="5"> La IA está integrada en procesos clave con criterios claros de uso</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="0" data-q="1">
+          <div class="question-text">2. ¿Existe en tu empresa alguna política o directriz sobre el uso de IA?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q1" value="0"> No, cada uno hace lo que quiere</label>
+            <label class="option-label"><input type="radio" name="q1" value="2"> Hay conversaciones al respecto pero nada formal</label>
+            <label class="option-label"><input type="radio" name="q1" value="4"> Tenemos algunas normas básicas de uso y seguridad</label>
+            <label class="option-label"><input type="radio" name="q1" value="5"> Sí, tenemos una política documentada y conocida por el equipo</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="0" data-q="2">
+          <div class="question-text">3. ¿Con qué frecuencia el equipo directivo revisa el impacto de la IA en el negocio?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q2" value="0"> Nunca se ha planteado</label>
+            <label class="option-label"><input type="radio" name="q2" value="2"> Ocasionalmente, sin estructura</label>
+            <label class="option-label"><input type="radio" name="q2" value="4"> Cada trimestre revisamos qué herramientas usamos</label>
+            <label class="option-label"><input type="radio" name="q2" value="5"> Forma parte de la agenda estratégica periódica</label>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(1)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="nextDim(2, 3)">
+            Siguiente
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DIM 2: Procesos automatizables -->
+      <div class="screen" id="screen-3">
+        <div class="dim-header">
+          <div class="dim-progress-label">Dimensión 2 de 6</div>
+          <div class="dim-title">Procesos automatizables</div>
+          <div class="dim-desc">Horas perdidas en tareas repetitivas que la IA podría hacer por ti</div>
+        </div>
+
+        <div class="question-block" data-dim="1" data-q="3">
+          <div class="question-text">4. ¿Cuántas horas semanales estimas que tu equipo dedica a tareas repetitivas manuales (reportes, copiar datos, responder emails estándar, etc.)?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q3" value="0"> Más de 20 horas semanales en total</label>
+            <label class="option-label"><input type="radio" name="q3" value="2"> Entre 10 y 20 horas</label>
+            <label class="option-label"><input type="radio" name="q3" value="4"> Entre 3 y 10 horas</label>
+            <label class="option-label"><input type="radio" name="q3" value="5"> Menos de 3 horas, ya hemos automatizado bastante</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="1" data-q="4">
+          <div class="question-text">5. ¿Tienes identificados los procesos de tu empresa que más tiempo consumen sin aportar valor diferencial?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q4" value="0"> No, nunca lo hemos analizado</label>
+            <label class="option-label"><input type="radio" name="q4" value="2"> Tenemos una idea general pero no está documentado</label>
+            <label class="option-label"><input type="radio" name="q4" value="4"> Sí, tenemos un mapa parcial de procesos</label>
+            <label class="option-label"><input type="radio" name="q4" value="5"> Sí, está documentado y actualizado regularmente</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="1" data-q="5">
+          <div class="question-text">6. ¿Cuántos de esos procesos se podrían automatizar si tuvieras las herramientas adecuadas?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q5" value="0"> No lo sé, nunca lo hemos evaluado</label>
+            <label class="option-label"><input type="radio" name="q5" value="2"> Probablemente algunos, pero no sabemos cuáles ni cómo</label>
+            <label class="option-label"><input type="radio" name="q5" value="4"> Hemos identificado 2-3 procesos concretos que podrían automatizarse</label>
+            <label class="option-label"><input type="radio" name="q5" value="5"> Tenemos un plan de automatización en marcha o ya ejecutado</label>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(2)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="nextDim(3, 4)">
+            Siguiente
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DIM 3: Integración con sistemas -->
+      <div class="screen" id="screen-4">
+        <div class="dim-header">
+          <div class="dim-progress-label">Dimensión 3 de 6</div>
+          <div class="dim-title">Integración con sistemas</div>
+          <div class="dim-desc">Si la IA está conectada a tus herramientas reales o trabaja de forma aislada</div>
+        </div>
+
+        <div class="question-block" data-dim="2" data-q="6">
+          <div class="question-text">7. ¿Qué herramientas digitales usa tu empresa habitualmente?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q6" value="0"> Principalmente email y Excel</label>
+            <label class="option-label"><input type="radio" name="q6" value="2"> Usamos algún CRM o ERP básico, pero de forma aislada</label>
+            <label class="option-label"><input type="radio" name="q6" value="4"> Tenemos varias herramientas conectadas entre sí (CRM, ERP, Drive, etc.)</label>
+            <label class="option-label"><input type="radio" name="q6" value="5"> Nuestras herramientas están integradas y la información fluye automáticamente</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="2" data-q="7">
+          <div class="question-text">8. ¿Está tu IA actual conectada a los sistemas donde vive tu información real (CRM, ERP, correo, documentos)?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q7" value="0"> No usamos IA o la usamos sin conexión a ningún sistema</label>
+            <label class="option-label"><input type="radio" name="q7" value="2"> La usamos de forma manual, copiando y pegando información</label>
+            <label class="option-label"><input type="radio" name="q7" value="4"> Hay alguna integración puntual pero no es sistemática</label>
+            <label class="option-label"><input type="radio" name="q7" value="5"> Sí, nuestros agentes o herramientas de IA acceden a datos reales en tiempo real</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="2" data-q="8">
+          <div class="question-text">9. Cuando un empleado necesita información de otro departamento, ¿cuánto tarda en obtenerla?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q8" value="0"> Horas o días, hay mucha fricción entre departamentos</label>
+            <label class="option-label"><input type="radio" name="q8" value="2"> Depende del departamento, a veces ágil y a veces no</label>
+            <label class="option-label"><input type="radio" name="q8" value="4"> Generalmente es rápido, tenemos procesos definidos</label>
+            <label class="option-label"><input type="radio" name="q8" value="5"> Es inmediato, la información está centralizada y accesible</label>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(3)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="nextDim(4, 5)">
+            Siguiente
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DIM 4: Datos y calidad de la información -->
+      <div class="screen" id="screen-5">
+        <div class="dim-header">
+          <div class="dim-progress-label">Dimensión 4 de 6</div>
+          <div class="dim-title">Datos y calidad de la información</div>
+          <div class="dim-desc">Si tus datos están en condiciones de alimentar una IA que funcione de verdad</div>
+        </div>
+
+        <div class="question-block" data-dim="3" data-q="9">
+          <div class="question-text">10. ¿Cómo describirías el estado de los datos de tu empresa (clientes, operaciones, ventas)?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q9" value="0"> Están dispersos en múltiples sitios, sin orden claro</label>
+            <label class="option-label"><input type="radio" name="q9" value="2"> Están en un sitio pero desactualizados o incompletos</label>
+            <label class="option-label"><input type="radio" name="q9" value="4"> Están razonablemente ordenados aunque con algunas lagunas</label>
+            <label class="option-label"><input type="radio" name="q9" value="5"> Están centralizados, actualizados y son fiables</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="3" data-q="10">
+          <div class="question-text">11. ¿Con qué facilidad puedes obtener un informe de ventas, operaciones o clientes cuando lo necesitas?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q10" value="0"> Es un proceso lento que requiere trabajo manual significativo</label>
+            <label class="option-label"><input type="radio" name="q10" value="2"> Podemos hacerlo pero tardamos bastante en prepararlo</label>
+            <label class="option-label"><input type="radio" name="q10" value="4"> Tenemos informes automáticos aunque no siempre actualizados</label>
+            <label class="option-label"><input type="radio" name="q10" value="5"> Los informes son automáticos, en tiempo real y fiables</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="3" data-q="11">
+          <div class="question-text">12. ¿Tu empresa tiene definidos los KPIs o métricas clave que quiere mejorar este año?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q11" value="0"> No, trabajamos sin métricas formales</label>
+            <label class="option-label"><input type="radio" name="q11" value="2"> Tenemos algunos KPIs pero no los seguimos de forma regular</label>
+            <label class="option-label"><input type="radio" name="q11" value="4"> Sí, tenemos KPIs definidos y los revisamos periódicamente</label>
+            <label class="option-label"><input type="radio" name="q11" value="5"> Sí, están vinculados a objetivos estratégicos y se revisan semanalmente</label>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(4)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="nextDim(5, 6)">
+            Siguiente
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DIM 5: Cultura y adopción -->
+      <div class="screen" id="screen-6">
+        <div class="dim-header">
+          <div class="dim-progress-label">Dimensión 5 de 6</div>
+          <div class="dim-title">Cultura y adopción del equipo</div>
+          <div class="dim-desc">Si tu equipo está preparado y dispuesto para adoptar la IA de verdad</div>
+        </div>
+
+        <div class="question-block" data-dim="4" data-q="12">
+          <div class="question-text">13. ¿Cómo reacciona tu equipo ante la incorporación de nuevas herramientas tecnológicas?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q12" value="0"> Con resistencia, prefieren seguir como siempre</label>
+            <label class="option-label"><input type="radio" name="q12" value="2"> Hay división: algunos se adaptan bien, otros no</label>
+            <label class="option-label"><input type="radio" name="q12" value="4"> En general bien, aunque necesitan formación y tiempo</label>
+            <label class="option-label"><input type="radio" name="q12" value="5"> Con entusiasmo, son proactivos en buscar nuevas herramientas</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="4" data-q="13">
+          <div class="question-text">14. ¿Ha recibido tu equipo alguna formación específica sobre IA en el último año?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q13" value="0"> No, ninguna</label>
+            <label class="option-label"><input type="radio" name="q13" value="2"> Algún recurso puntual (vídeo, artículo) pero nada estructurado</label>
+            <label class="option-label"><input type="radio" name="q13" value="4"> Hemos hecho alguna formación básica o taller</label>
+            <label class="option-label"><input type="radio" name="q13" value="5"> Tenemos un programa de formación continua en IA y digitalización</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="4" data-q="14">
+          <div class="question-text">15. ¿Existe en tu empresa alguien que lidere o coordine la transformación digital o la adopción de IA?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q14" value="0"> No, nadie tiene ese rol</label>
+            <label class="option-label"><input type="radio" name="q14" value="2"> Alguien lo hace de forma informal junto a otras responsabilidades</label>
+            <label class="option-label"><input type="radio" name="q14" value="4"> Hay una persona referente aunque sin dedicación exclusiva</label>
+            <label class="option-label"><input type="radio" name="q14" value="5"> Sí, hay un responsable claro con recursos y autoridad para hacerlo</label>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(5)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="nextDim(6, 7)">
+            Siguiente
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DIM 6: Medición y ROI -->
+      <div class="screen" id="screen-7">
+        <div class="dim-header">
+          <div class="dim-progress-label">Dimensión 6 de 6 — ¡Última!</div>
+          <div class="dim-title">Medición de resultados y ROI</div>
+          <div class="dim-desc">Si sabes cuánto te está costando —o rentando— la tecnología que ya tienes</div>
+        </div>
+
+        <div class="question-block" data-dim="5" data-q="15">
+          <div class="question-text">16. ¿Mides el retorno de inversión de las herramientas digitales que usas?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q15" value="0"> No, pagamos las herramientas sin saber si nos rentabilizan</label>
+            <label class="option-label"><input type="radio" name="q15" value="2"> Lo hacemos de forma aproximada e informal</label>
+            <label class="option-label"><input type="radio" name="q15" value="4"> Medimos algunas herramientas clave aunque no todas</label>
+            <label class="option-label"><input type="radio" name="q15" value="5"> Sí, todas las herramientas tienen métricas de retorno definidas</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="5" data-q="16">
+          <div class="question-text">17. ¿Sabes cuánto tiempo y dinero pierde tu empresa mensualmente por ineficiencias en procesos administrativos o comerciales?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q16" value="0"> No tenemos esa visibilidad</label>
+            <label class="option-label"><input type="radio" name="q16" value="2"> Tenemos una intuición pero sin datos concretos</label>
+            <label class="option-label"><input type="radio" name="q16" value="4"> Lo hemos estimado alguna vez aunque sin seguimiento</label>
+            <label class="option-label"><input type="radio" name="q16" value="5"> Sí, lo tenemos calculado y es parte de nuestra planificación</label>
+          </div>
+        </div>
+
+        <div class="question-block" data-dim="5" data-q="17">
+          <div class="question-text">18. Si implementaras una mejora de productividad, ¿tendrías manera de medir su impacto real?</div>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="q17" value="0"> No, no tenemos sistemas de medición</label>
+            <label class="option-label"><input type="radio" name="q17" value="2"> Podríamos hacerlo de forma manual pero con esfuerzo</label>
+            <label class="option-label"><input type="radio" name="q17" value="4"> Sí, tenemos algunas métricas aunque no son perfectas</label>
+            <label class="option-label"><input type="radio" name="q17" value="5"> Sí, tenemos un sistema de medición que lo detectaría rápidamente</label>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-back" onclick="goTo(6)">← Volver</button>
+          <button class="btn-primary" style="flex:1; justify-content:center;" onclick="showResults()">
+            Ver mis resultados
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════ PANTALLA 8 — RESULTADOS ══════════════════════════════ -->
+      <div class="screen" id="screen-8">
+
+        <div class="result-header">
+          <div class="score-circle">
+            <div class="score-number" id="resultScore">0</div>
+            <div class="score-total">de 100</div>
+          </div>
+          <div class="nivel-badge" id="nivelBadge">—</div>
+          <div style="font-size:22px; font-weight:700; color:var(--ink); margin-bottom:12px; letter-spacing:-0.4px;" id="nivelNombre">—</div>
+          <p class="result-message" id="resultMessage">—</p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="dims-breakdown">
+          <div class="dims-title">Puntuación por dimensión</div>
+          <div id="dimBars"></div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="cta-box" id="ctaBox">
+          <div class="cta-icon">📬</div>
+          <div class="cta-title">Tu informe personalizado te espera</div>
+          <p class="cta-text">En menos de 7 días recibirás en tu email un análisis detallado con las brechas detectadas, el impacto estimado en productividad y las acciones prioritarias para tu empresa.</p>
+          <button class="btn-send" id="btnSend" onclick="sendToFormspree()">Recibir mi informe gratuito →</button>
+        </div>
+
+        <div class="send-success" id="sendSuccess">
+          <div class="send-success-icon">✅</div>
+          <h3>¡Listo! Tu informe está en camino</h3>
+          <p>Hemos registrado tu diagnóstico. Recibirás tu informe personalizado en <strong>menos de 7 días</strong> en <strong id="confirmEmail">—</strong>.<br><br>Mientras tanto, si tienes cualquier pregunta puedes escribirnos a <a href="mailto:carlos@desarrolloia.com" style="color:var(--accent)">carlos@desarrolloia.com</a></p>
+        </div>
+
+      </div>
+
+    </div><!-- /card-body -->
+
+    <div class="card-footer">
+      © 2025 <a href="https://desarrolloia.com">DesarrolloIA</a> · Todos los datos son tratados con confidencialidad absoluta
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════
+// DATOS DEL DIAGNÓSTICO
+// ═══════════════════════════════════════════════
+
+const DIMS = [
+  'Uso actual de la IA',
+  'Procesos automatizables',
+  'Integración con sistemas',
+  'Datos y calidad',
+  'Cultura y adopción',
+  'Medición y ROI'
+];
+
+const DIM_KEYS = [
+  'dim_uso_ia',
+  'dim_procesos',
+  'dim_integracion',
+  'dim_datos',
+  'dim_cultura',
+  'dim_roi'
+];
+
+const NIVELES = [
+  { min: 0,  max: 25,  nombre: 'IA Dormida',      clase: 'nivel-1', mensaje: 'Tu empresa aún no ha dado el salto a la IA y está perdiendo ventaja competitiva cada semana. La buena noticia: el margen de mejora es enorme y los primeros pasos generan resultados rápidos y visibles.' },
+  { min: 26, max: 50,  nombre: 'IA Exploratoria', clase: 'nivel-2', mensaje: 'Hay iniciativas aisladas, pero sin estrategia ni integración real. Estás invirtiendo tiempo en herramientas que no se hablan entre sí. El salto al siguiente nivel puede transformar tu productividad en pocas semanas.' },
+  { min: 51, max: 75,  nombre: 'IA en Construcción', clase: 'nivel-3', mensaje: 'Buen punto de partida. Tienes bases sólidas pero brechas claras que frenan el ROI. Con la integración correcta y una gobernanza bien diseñada, podrías multiplicar los resultados que ya estás obteniendo.' },
+  { min: 76, max: 100, nombre: 'IA Operativa',    clase: 'nivel-4', mensaje: 'Estás por delante de la mayoría de PYMEs. Tus procesos están maduros para escalar. El reto ahora es gobernar bien lo que tienes, garantizar la seguridad y aprovechar agentes más avanzados.' }
+];
+
+// ═══════════════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════════════
+
+let answers = new Array(18).fill(null);
+let currentScreen = 0;
+let leadData = {};
+
+// ═══════════════════════════════════════════════
+// NAVEGACIÓN
+// ═══════════════════════════════════════════════
+
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  currentScreen = n;
+  updateUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateUI() {
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const widget = document.getElementById('scoreWidget');
+
+  if (currentScreen >= 2 && currentScreen <= 7) {
+    progressWrap.style.display = 'block';
+    const dimIdx = currentScreen - 2;
+    progressBar.style.width = ((dimIdx / 6) * 100) + '%';
+    widget.classList.add('visible');
+    updateWidget();
+  } else if (currentScreen === 8) {
+    progressWrap.style.display = 'block';
+    progressBar.style.width = '100%';
+    widget.classList.remove('visible');
+  } else {
+    progressWrap.style.display = 'none';
+    widget.classList.remove('visible');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// OPCIONES — resaltar seleccionada
+// ═══════════════════════════════════════════════
+
+document.addEventListener('change', function(e) {
+  if (e.target.type === 'radio') {
+    const name = e.target.name;
+    const qIdx = parseInt(name.replace('q', ''));
+    answers[qIdx] = parseInt(e.target.value);
+
+    // Resaltar
+    document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+      radio.closest('.option-label').classList.toggle('selected', radio.checked);
+    });
+
+    updateWidget();
+  }
+});
+
+// ═══════════════════════════════════════════════
+// WIDGET DE PUNTUACIÓN
+// ═══════════════════════════════════════════════
+
+function getCurrentScore() {
+  return answers.reduce((sum, v) => sum + (v !== null ? v : 0), 0);
+}
+
+function getAnsweredCount() {
+  return answers.filter(v => v !== null).length;
+}
+
+function updateWidget() {
+  const raw = getCurrentScore();
+  const normalized = Math.round((raw / 90) * 100);
+  document.getElementById('widgetScore').textContent = normalized;
+  document.getElementById('widgetMax').textContent = 'de 100';
+}
+
+// ═══════════════════════════════════════════════
+// VALIDACIÓN — siguiente dimensión
+// ═══════════════════════════════════════════════
+
+function nextDim(currentDimScreen, nextScreen) {
+  // Verificar las 3 preguntas de esta dimensión
+  const dimIdx = currentDimScreen - 2;
+  const startQ = dimIdx * 3;
+  const missing = [];
+
+  for (let i = startQ; i < startQ + 3; i++) {
+    if (answers[i] === null) missing.push(i - startQ + 1);
+  }
+
+  if (missing.length > 0) {
+    alert(`Por favor, responde todas las preguntas antes de continuar.\nFaltan: pregunta${missing.length > 1 ? 's' : ''} ${missing.join(', ')}`);
+    return;
+  }
+
+  goTo(nextScreen);
+}
+
+// ═══════════════════════════════════════════════
+// VALIDACIÓN REGISTRO
+// ═══════════════════════════════════════════════
+
+const FREE_DOMAINS = ['gmail', 'hotmail', 'outlook', 'yahoo', 'icloud', 'live', 'msn', 'aol', 'protonmail', 'tutanota', 'gmx', 'web.de', 'orange', 'wanadoo', 'terra', 'telefonica'];
+
+function validateAndNext() {
+  let valid = true;
+
+  const fields = ['nombre', 'institucion', 'cargo'];
+  fields.forEach(f => {
+    const val = document.getElementById(f).value.trim();
+    const err = document.getElementById('err-' + f);
+    if (!val) {
+      document.getElementById(f).classList.add('error');
+      err.classList.add('visible');
+      valid = false;
+    } else {
+      document.getElementById(f).classList.remove('error');
+      err.classList.remove('visible');
+    }
+  });
+
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const emailErr = document.getElementById('err-email');
+  const emailRgx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const domain = email.split('@')[1]?.split('.')[0];
+
+  if (!emailRgx.test(email) || FREE_DOMAINS.includes(domain)) {
+    document.getElementById('email').classList.add('error');
+    emailErr.classList.add('visible');
+    valid = false;
+  } else {
+    document.getElementById('email').classList.remove('error');
+    emailErr.classList.remove('visible');
+  }
+
+  if (!valid) return;
+
+  leadData = {
+    nombre: document.getElementById('nombre').value.trim(),
+    institucion: document.getElementById('institucion').value.trim(),
+    cargo: document.getElementById('cargo').value.trim(),
+    email: email
+  };
+
+  goTo(2);
+}
+
+// ═══════════════════════════════════════════════
+// RESULTADOS
+// ═══════════════════════════════════════════════
+
+function showResults() {
+  // Verificar últimas 3 preguntas
+  const missing = [];
+  for (let i = 15; i < 18; i++) {
+    if (answers[i] === null) missing.push(i - 14);
+  }
+  if (missing.length > 0) {
+    alert(`Por favor, responde todas las preguntas antes de ver los resultados.\nFaltan: pregunta${missing.length > 1 ? 's' : ''} ${missing.join(', ')}`);
+    return;
+  }
+
+  // Calcular puntuación
+  const raw = getCurrentScore();
+  const score = Math.round((raw / 90) * 100);
+
+  // Nivel
+  const nivel = NIVELES.find(n => score >= n.min && score <= n.max) || NIVELES[3];
+
+  // Actualizar UI resultados
+  document.getElementById('resultScore').textContent = score;
+  const badge = document.getElementById('nivelBadge');
+  badge.textContent = nivel.nombre;
+  badge.className = 'nivel-badge ' + nivel.clase;
+  document.getElementById('nivelNombre').textContent = nivel.nombre;
+  document.getElementById('resultMessage').textContent = nivel.mensaje;
+  document.getElementById('confirmEmail').textContent = leadData.email;
+
+  // Barras por dimensión
+  const barsEl = document.getElementById('dimBars');
+  barsEl.innerHTML = '';
+  for (let d = 0; d < 6; d++) {
+    const dimScore = answers.slice(d * 3, d * 3 + 3).reduce((s, v) => s + (v || 0), 0);
+    const dimPct = Math.round((dimScore / 15) * 100);
+    barsEl.innerHTML += `
+      <div class="dim-bar-item">
+        <div class="dim-bar-label">
+          <span class="dim-bar-name">${DIMS[d]}</span>
+          <span class="dim-bar-score">${dimPct}%</span>
+        </div>
+        <div class="dim-bar-track">
+          <div class="dim-bar-fill" style="width:${dimPct}%"></div>
+        </div>
+      </div>`;
+  }
+
+  goTo(8);
+
+  // Animación de puntuación
+  animateScore(score);
+
+  // Backup localStorage
+  saveToLocalStorage(score, nivel.nombre);
+}
+
+function animateScore(target) {
+  let current = 0;
+  const el = document.getElementById('resultScore');
+  const step = Math.ceil(target / 40);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if (current >= target) clearInterval(timer);
+  }, 30);
+}
+
+// ═══════════════════════════════════════════════
+// ENVÍO A FORMSPREE
+// ═══════════════════════════════════════════════
+
+function buildRespuestasDetalladas() {
+  const preguntas = [
+    '¿Cómo usa tu empresa la IA actualmente?',
+    '¿Existe política o directriz sobre el uso de IA?',
+    '¿Con qué frecuencia revisa el directivo el impacto de la IA?',
+    '¿Cuántas horas semanales se dedican a tareas repetitivas?',
+    '¿Tienes identificados los procesos que más tiempo consumen?',
+    '¿Cuántos procesos podrían automatizarse?',
+    '¿Qué herramientas digitales usa tu empresa?',
+    '¿Está tu IA conectada a los sistemas reales?',
+    '¿Cuánto tarda un empleado en obtener info de otro departamento?',
+    '¿Cómo están los datos de tu empresa?',
+    '¿Con qué facilidad obtienes informes de ventas/operaciones?',
+    '¿Tienes definidos KPIs clave este año?',
+    '¿Cómo reacciona el equipo ante nuevas herramientas?',
+    '¿Ha recibido el equipo formación en IA en el último año?',
+    '¿Hay alguien que lidere la transformación digital?',
+    '¿Mides el ROI de las herramientas digitales?',
+    '¿Sabes cuánto pierde tu empresa por ineficiencias?',
+    '¿Podrías medir el impacto de una mejora de productividad?'
+  ];
+
+  const opts = [
+    ['No usamos ninguna herramienta de IA','Algún empleado usa ChatGPT sin política definida','Usamos IA en algunos departamentos regularmente','La IA está integrada en procesos clave'],
+    ['No, cada uno hace lo que quiere','Hay conversaciones pero nada formal','Tenemos normas básicas de uso','Sí, política documentada y conocida'],
+    ['Nunca se ha planteado','Ocasionalmente, sin estructura','Cada trimestre revisamos herramientas','Parte de la agenda estratégica periódica'],
+    ['Más de 20 horas semanales','Entre 10 y 20 horas','Entre 3 y 10 horas','Menos de 3 horas'],
+    ['No, nunca lo hemos analizado','Idea general pero no documentado','Mapa parcial de procesos','Documentado y actualizado regularmente'],
+    ['No lo sé, nunca evaluado','Probablemente algunos, no sabemos cuáles','2-3 procesos identificados','Plan de automatización en marcha'],
+    ['Principalmente email y Excel','CRM o ERP básico aislado','Varias herramientas conectadas','Integradas con información fluida'],
+    ['No usamos IA / sin conexión a sistemas','Uso manual copiando y pegando','Integración puntual no sistemática','Agentes con acceso a datos en tiempo real'],
+    ['Horas o días, mucha fricción','Depende del departamento','Generalmente rápido','Inmediato, información centralizada'],
+    ['Dispersos sin orden claro','En un sitio pero desactualizados','Razonablemente ordenados con lagunas','Centralizados, actualizados y fiables'],
+    ['Proceso lento y manual','Tardamos bastante en prepararlo','Informes automáticos aunque no siempre al día','Automáticos, en tiempo real y fiables'],
+    ['Sin métricas formales','KPIs sin seguimiento regular','KPIs definidos revisados periódicamente','KPIs vinculados a objetivos, revisados semanalmente'],
+    ['Con resistencia','División en el equipo','En general bien, con formación','Con entusiasmo, proactivos'],
+    ['No, ninguna','Recursos puntuales sin estructura','Formación básica o taller','Programa de formación continua'],
+    ['No, nadie tiene ese rol','Alguien lo hace informalmente','Persona referente sin dedicación exclusiva','Responsable claro con recursos y autoridad'],
+    ['No, sin saber si rentabilizan','De forma aproximada e informal','Algunas herramientas clave','Todas con métricas de retorno definidas'],
+    ['Sin visibilidad','Intuición sin datos concretos','Estimado alguna vez sin seguimiento','Calculado y en planificación'],
+    ['Sin sistemas de medición','Manual con esfuerzo','Métricas aunque no perfectas','Sistema de medición que lo detectaría rápido']
+  ];
+
+  const scoreMap = [0, 2, 4, 5];
+  let txt = '';
+  for (let i = 0; i < 18; i++) {
+    const v = answers[i];
+    const optIdx = scoreMap.indexOf(v);
+    const optTxt = optIdx >= 0 ? opts[i][optIdx] : `Puntos: ${v}`;
+    txt += `P${i+1}. ${preguntas[i]}\n→ ${optTxt} (${v} pts)\n\n`;
+  }
+  return txt.trim();
+}
+
+async function sendToFormspree() {
+  const btn = document.getElementById('btnSend');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const raw = getCurrentScore();
+  const score = Math.round((raw / 90) * 100);
+  const nivel = NIVELES.find(n => score >= n.min && score <= n.max) || NIVELES[3];
+
+  const dimScores = {};
+  for (let d = 0; d < 6; d++) {
+    const ds = answers.slice(d * 3, d * 3 + 3).reduce((s, v) => s + (v || 0), 0);
+    dimScores[DIM_KEYS[d]] = Math.round((ds / 15) * 100) + '%';
+  }
+
+  const payload = {
+    nombre: leadData.nombre,
+    institucion: leadData.institucion,
+    cargo: leadData.cargo,
+    email_lead: leadData.email,
+    fecha: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    puntuacion_total: score + '/100',
+    nivel_madurez: nivel.nombre,
+    ...dimScores,
+    respuestas_detalladas: buildRespuestasDetalladas()
+  };
+
+  try {
+    const res = await fetch('https://formspree.io/f/mykddevp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      document.getElementById('ctaBox').style.display = 'none';
+      document.getElementById('sendSuccess').classList.add('visible');
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Reintentar envío →';
+      alert('Hubo un problema al enviar. Por favor, inténtalo de nuevo en unos segundos.');
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Reintentar envío →';
+    alert('Error de conexión. Por favor, revisa tu conexión a internet e inténtalo de nuevo.');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BACKUP LOCALSTORAGE
+// ═══════════════════════════════════════════════
+
+function saveToLocalStorage(score, nivel) {
+  try {
+    const record = {
+      fecha: new Date().toISOString(),
+      nombre: leadData.nombre,
+      empresa: leadData.institucion,
+      cargo: leadData.cargo,
+      email: leadData.email,
+      score,
+      nivel,
+      respuestas: answers
+    };
+    const existing = JSON.parse(localStorage.getItem('desarrolloia_leads') || '[]');
+    existing.push(record);
+    localStorage.setItem('desarrolloia_leads', JSON.stringify(existing));
+  } catch(e) { /* silencioso */ }
+}
+</script>
+
+</body>
+</html>
